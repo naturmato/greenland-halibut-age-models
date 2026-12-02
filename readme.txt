@@ -1,3 +1,4 @@
+
 This readme is a brief explanation on how to run the two age models and interpret the 
 results that are presented in "Comparative Age Modeling for Greenland Halibut Using 
 Otolith Image Transect Spectra and Constrained Multimodal Cohort Fitting".
