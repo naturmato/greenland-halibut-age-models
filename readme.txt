@@ -15,7 +15,8 @@ Description: The defined functions that need to be compiled before running the m
 			 available in the fitting function, as well as within the code.
 
 Code: multimodal_results.R
-Required data: The output from multimodal.py + df_ghl_lengthfreq_nuup.csv
+Required data: The output from multimodal.py, saved & zip-packed as MM_output.zip 
+               + df_ghl_lengthfreq_nuup.csv
 Description: Produces the resulting data for the multimodal model, including plots. 
 
 
