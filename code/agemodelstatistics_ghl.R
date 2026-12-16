@@ -19,6 +19,7 @@ date0 <- as.Date("01-01",format="%m-%d")  # Reference date for adjustments
 
 # Transect CWT model
 df_cwt_off <- read.csv(paste0(datafilepath,"df_cwt_off.csv"))[,-1]
+colnames(df_cwt_off)[which(colnames(df_cwt_off) %in% "Length")] <- "length"
 
 # Number of days from Jan 1st
 df_cwt_off$date <- as.Date(df_cwt_off$TimeStart,format="%Y-%m-%d")
@@ -45,6 +46,7 @@ for (col in cols) {
 ##############################
 
 df_cwt_in <- read.csv(paste0(datafilepath,"df_cwt_in.csv"))[,-1]
+colnames(df_cwt_in)[1:20] <- tolower(colnames(df_cwt_in)[1:20])
 
 # Number of days from Jan 1st
 df_cwt_in$date <- as.Date(df_cwt_in$date,format="%Y-%m-%d")
@@ -274,59 +276,98 @@ all_ages <- as.character(0:17)
 # Offshore
 ##########
 
+all_ages <- as.character(1:17)
+
 df_plot1 <- df_cwt_off
-df_plot2 <- df_read_off
+df_plot3 <- df_read_off
 
-# # Manual change! Select which function to plot (currently B1 is selected)
-# # Note: Must also change function name in plot script and ggsave
-df_plot1$age_f <- factor(df_plot1$age_B1ar,levels=all_ages)
-# #
-df_plot1$Set <- "CWT"
+modelpick <- c("A","B2")  # pick these manually
+modelpickcol <- c("age_Aar","age_B2ar")  # and these too
 
-df_plot2$age_f <- factor(df_plot2$age,levels = all_ages)
-df_plot2$Set <- "Readings"
+p_off <- list()
 
-# For plotting only fish <= 70 cm:
-#df_plot1 <- df_plot1[which(df_plot1$length <= 70),]
-#df_plot2 <- df_plot2[which(df_plot2$length <= 70),]
-df_plot1 <- df_plot1[,match(c("age_f","length","Set"),colnames(df_plot1))]
-df_plot2 <- df_plot2[,match(c("age_f","length","Set"),colnames(df_plot2))]
-df_plot <- rbind(df_plot1, df_plot2)
-
-ggplot(df_plot, aes(x = age_f, y = length, fill = Set)) +
-  geom_boxplot(
-    position = position_dodge(width = 0.6), # Place boxplots side by side
-    width = 0.5,
-    alpha = 0.7,
-    size = 0.8
-  ) +
-  scale_fill_manual(
-    name = "",
-    values = c("CWT" = "white", "Readings" = "red"),
-    labels = c("Readings", "CWT Model: B1")
-  ) +
-  scale_x_discrete(drop = FALSE, breaks = c(as.character(1:10), "12", "14", "16")) +
-  scale_y_continuous(breaks = 10 * 0:11, limits = c(0, 110)) +
-  labs(x = "Age", y = "Length (cm)") +
-  theme(
-    text = element_text(size = 24),
-    axis.text.x = element_text(size = 22, angle = 0, face = "bold"),
-    axis.text.y = element_text(size = 22, angle = 0, face = "bold"),
-    axis.ticks.x = element_line(size = 1.8),
-    axis.ticks.y = element_line(size = 1.8),
-    panel.background = element_rect(fill = "white", colour = NA),
-    plot.background = element_rect(fill = "white", colour = NA),
-    panel.grid.major = element_line(color = "grey70", linetype = "dashed", linewidth = 0.3),
-    panel.grid.minor = element_line(color = "grey85", linetype = "dashed", linewidth = 0.2),
-    legend.position = "top"
+for(i in 1:length(modelpick)){
+  
+  #model <- paste0("CWT: ",modelpick[i])
+  model <- "CWT"
+  
+  df_plot1$age_f <- factor(df_plot1[[modelpickcol[i]]], levels = all_ages)
+  df_plot3$age_f <- factor(df_plot3$age,levels=all_ages)
+  
+  df_plot1$set <- model
+  df_plot3$set <- "Readings"
+  df_plot1a <- df_plot1[,match(c("age_f","length","set"),colnames(df_plot1))]
+  df_plot3a <- df_plot3[,match(c("age_f","length","set"),colnames(df_plot3))]
+  df_plot <- rbind(df_plot1a, df_plot3a)
+  
+  
+  p_off <- append(p_off, 
+                 ggplot(data=df_plot, aes(x = as.factor(age_f), y=length,fill=set)) +
+                   geom_boxplot(
+                     position = position_dodge(width = 0.6),
+                     width = 0.5,
+                     alpha = 0.7,
+                     size = 0.8
+                   ) +
+                   #scale_x_discrete(drop = FALSE, breaks = c(as.character(1:10), "12", "14", "16")) +
+                   scale_x_discrete(breaks = c(as.character(2*c(1:5)), "12","14","16"), drop = FALSE) +  
+                   scale_y_continuous(breaks = 10 * 0:11, limits = c(0, 110)) +
+                   xlab(bquote("Age")) +
+                   #ylab("Length (cm)") +
+                   ylab(if(i == 1) "Length (cm)" else NULL) +
+                   theme(
+                     text        = element_text(size = 24),
+                     plot.title  = element_text(hjust = 0.5,face="bold",size=24),
+                     axis.text.x = element_text(size=24, angle=0, face="bold"),
+                     #axis.text.y = element_text(size=24, angle=0, face="bold"),
+                     axis.text.y = if(i == 1)
+                       element_text(size = 24, angle = 0, face = "bold")
+                     else
+                       element_blank(),
+                     axis.ticks.x = element_line(size=1.8),
+                     #axis.ticks.y = element_line(size=1.8),
+                     axis.ticks.y = if(i == 1)
+                       element_line(size = 1.8)
+                     else
+                       element_blank(),
+                     panel.background = element_rect(fill = "white", colour = NA),
+                     plot.background  = element_rect(fill = "white", colour = NA),
+                     panel.grid.major = element_line(color="grey70", linetype="dashed", linewidth=0.3),
+                     #panel.grid.minor = element_line(color="grey85", linetype="dashed", linewidth=0.2),
+                     panel.grid.minor = element_blank(),
+                     legend.text = if(i == 2) element_text(size=22) else element_blank(),
+                     legend.title = element_blank(),
+                     legend.position = if(i == 2) c(0.7, 0.2) else "none",
+                     legend.spacing.y = if(i == 2) unit(0.05, "cm") else unit(0,"cm"),
+                     legend.key.height = if(i == 2) unit(0.5, "cm") else unit(0,"cm"),
+                     legend.background = element_rect(
+                       fill = "white"
+                     ),
+                     legend.direction = "vertical",
+                   ) +
+                   scale_fill_manual(
+                     values = setNames(
+                       c("white","red"),
+                       c(model,"Readings")
+                     )
+                   ) +
+                   ggtitle(modelpick[i])  
   )
+  
+  ggsave(
+    paste0("CWTvsMultimodalvsReadings_offshore_",modelpick[i],"_jan01.tif"),
+    width = 6.0,
+    height = 6.,
+    dpi = 300
+  )     
+  
+}
 
-ggsave(
-  paste0(plotpath,"ReadingsvsCWT-B1_Offshore.png"),
-  width = 6.0,
-  height = 6.0,
-  dpi = 1000
-)    
+# Plot all three together in one plot
+library(patchwork)
+(p_off[[1]] | p_off[[2]] ) +
+  plot_layout(widths = c(1,1))
+ggsave(paste0("CWTvsMultimodalvsReadings_offshore_jan01_",modelpick[1],"_",modelpick[2],".tif"),width=10.8,height=6,dpi=300)
 
 
 
@@ -343,71 +384,104 @@ df_plot3 <- df_read_in
 df_plot2$length_up <- df_plot2$length_orig+df_plot2$length_sd
 df_plot2$length_low <- df_plot2$length_orig-df_plot2$length_sd
 
-#all_ages <- as.character(1:17)
-df_plot1$age_f <- factor(df_plot1$age_B1ar, levels = all_ages)  # Pick age_XXar manually
-df_plot2$age_f <- factor(df_plot2$age, levels = all_ages)
-df_plot3$age_f <- factor(df_plot3$age,levels=all_ages)
+modelpick <- c("D3","D5")
+modelpickcol <- c("age_D3ar","age_D5ar")
 
-df_plot1$set <- "CWT: B1\n"  # Type function manually, here B1
-df_plot2$set <- "Multimodal\n Model\n"
-df_plot3$set <- "Readings\n"
-df_plot1a <- df_plot1[,match(c("age_f","length","set"),colnames(df_plot1))]
-df_plot3a <- df_plot3[,match(c("age_f","length","set"),colnames(df_plot3))]
-df_plot <- rbind(df_plot1a, df_plot3a)
+p_in <- list()
 
-ggplot(data=df_plot, aes(x = as.factor(age_f), y=length,fill=set)) +
-  geom_boxplot(
-    position = position_dodge(width = 0.6),
-    width = 0.5,
-    alpha = 0.7,
-    size = 0.8
-  ) +
-  scale_x_discrete(breaks = c(as.character(1:10), "12", "14", "16"), drop = FALSE) +  
-  #scale_x_discrete(drop = FALSE) +
-  scale_y_continuous(breaks = 10 * 0:11, limits = c(0, 90)) +
-  geom_point(data=df_plot2, aes(x=age_f, y=length, color=set), size=3) +
-  geom_line(data=df_plot2,aes(x=age,y=length_up,color=set),linetype="longdash",size=1.)+
-  geom_line(data=df_plot2,aes(x=age,y=length_low,color=set),linetype="longdash",size=1.)+
-  xlab(bquote("Age")) +
-  ylab("Length (cm)") +
-  theme(
-    text        = element_text(size = 22),
-    plot.title  = element_text(hjust = 0.5),
-    axis.text.x = element_text(size=22, angle=0, face="bold"),
-    axis.text.y = element_text(size=22, angle=0, face="bold"),
-    axis.ticks.x = element_line(size=1.8),
-    axis.ticks.y = element_line(size=1.8),
-    panel.background = element_rect(fill = "white", colour = NA),
-    plot.background  = element_rect(fill = "white", colour = NA),
-    panel.grid.major = element_line(color="grey70", linetype="dashed", linewidth=0.3),
-    panel.grid.minor = element_line(color="grey85", linetype="dashed", linewidth=0.2),
-    legend.text = element_text(size=18),
-    legend.title = element_text(size=18),
-    legend.position = "top"
-  ) +
-  scale_color_manual(
-    name = "",
-    values = c(
-        "Multimodal\n Model\n" = "blue"
-  #    "Spectrum\n Model: D5\n" = "black",
-  #    "Readings\n" = "red"
-    )
-  ) +
-  scale_fill_manual(
-    name = "",
-    values = c("CWT: B1\n" = "white", "Readings\n" = "red"),
-    labels = c("Readings", "CWT: B1\n")
-  ) +
-  guides(color = guide_legend(override.aes = list(fill = NA, shape = 16, size = 5)))
+for(i in 1:length(modelpick)){
+  
+  #model <- paste0("CWT: ",modelpick[i])
+  model <- "CWT"
+  
+  df_plot1$age_f <- factor(df_plot1[[modelpickcol[i]]], levels = all_ages)
+  df_plot2$age_f <- factor(df_plot2$age, levels = all_ages)
+  df_plot3$age_f <- factor(df_plot3$age,levels=all_ages)
+  
+  df_plot1$set <- model
+  df_plot2$set <- "Multimodal"
+  df_plot3$set <- "Readings"
+  df_plot1a <- df_plot1[,match(c("age_f","length","set"),colnames(df_plot1))]
+  df_plot3a <- df_plot3[,match(c("age_f","length","set"),colnames(df_plot3))]
+  df_plot <- rbind(df_plot1a, df_plot3a)
+  
+  
+  p_in <- append(p_in, 
+    ggplot(data=df_plot, aes(x = as.factor(age_f), y=length,fill=set)) +
+    geom_boxplot(
+      position = position_dodge(width = 0.6),
+      width = 0.5,
+      alpha = 0.7,
+      size = 0.8
+    ) +
+    scale_x_discrete(breaks = c(as.character(2*c(1:5)), "12","14"), drop = FALSE) +  
+    #scale_x_discrete(drop = FALSE) +
+    scale_y_continuous(breaks = 10 * 0:11, limits = c(0, 90)) +
+    geom_point(data=df_plot2, aes(x=age_f, y=length, color=set), size=3) +
+    geom_line(data=df_plot2,aes(x=age,y=length_up,color=set),linetype="longdash",size=0.8)+
+    geom_line(data=df_plot2,aes(x=age,y=length_low,color=set),linetype="longdash",size=0.8)+
+    xlab(bquote("Age")) +
+    #ylab("Length (cm)") +
+    ylab(if(i == 1) "Length (cm)" else NULL) +
+    theme(
+      text        = element_text(size = 24),
+      plot.title  = element_text(hjust = 0.5,face="bold",size=24),
+      axis.text.x = element_text(size=24, angle=0, face="bold"),
+      #axis.text.y = element_text(size=24, angle=0, face="bold"),
+      axis.text.y = if(i == 1)
+        element_text(size = 24, angle = 0, face = "bold")
+      else
+        element_blank(),
+      axis.ticks.x = element_line(size=1.8),
+      #axis.ticks.y = element_line(size=1.8),
+      axis.ticks.y = if(i == 1)
+        element_line(size = 1.8)
+      else
+        element_blank(),
+      panel.background = element_rect(fill = "white", colour = NA),
+      plot.background  = element_rect(fill = "white", colour = NA),
+      panel.grid.major = element_line(color="grey70", linetype="dashed", linewidth=0.3),
+      #panel.grid.minor = element_line(color="grey85", linetype="dashed", linewidth=0.2),
+      panel.grid.minor = element_blank(),
+      legend.text = if(i == 2) element_text(size=22) else element_blank(),
+      legend.title = element_blank(),
+      legend.position = if(i == 2) c(0.7, 0.2) else "none",
+      legend.spacing.y = if(i == 2) unit(0.05, "cm") else unit(0,"cm"),
+      legend.key.height = if(i == 2) unit(0.5, "cm") else unit(0,"cm"),
+      legend.background = element_rect(
+        fill = "white"
+      ),
+      legend.direction = "vertical",
+    ) +
+    scale_fill_manual(
+      values = setNames(
+        c("white","red"),
+        c(model,"Readings")
+      )
+    ) +
+    scale_color_manual(
+      values = c(
+        "Multimodal" = "blue"
+      )
+    )+
+    ggtitle(modelpick[i])  
+  )
+  
+  ggsave(
+    paste0("CWTvsMultimodalvsReadings_inshore_",modelpick[i],"_jan01.tif"),
+    width = 6.0,
+    height = 6.,
+    dpi = 300
+  )     
 
-ggsave(
-  paste0(plotpath,"CWTvsMultimodalvsReadings_inshore_B1_jan01.png"),
-  width = 6.0,
-  height = 6.0,
-  dpi = 1000
-)     
+}
 
-
+# Plot all three together in one plot
+library(patchwork)
+(p_in[[1]] | p_in[[2]] ) +
+  plot_layout(widths = c(1,1))
+#ggsave(paste0("CWTvsMultimodalvsReadings_inshore_jan01.tif"),width=10.8,height=6,dpi=300)
+ggsave(paste0("CWTvsMultimodalvsReadings_inshore_jan01_",modelpick[1],"_",modelpick[2],".tif"),width=10.8,height=6,dpi=300)
 
 
 # Check variance model vs labels
@@ -437,11 +511,11 @@ df_plot <- rbind(df_cwt_offa,df_plot)
 ggplot(data=df_plot,mapping=aes(x=age,y=length_sd,color=set))+
   geom_line(size=1.5)+
   xlab(bquote("Age"))+
-  ylab("St. Dev. of Length (cm)")+
+  ylab(expression(sigma[Length] ~ "(cm)"))+
   #ggtitle(paste0("Age - Length : Checking for Method C2 & C3"))+
-  theme(text = element_text(size=18),
-        axis.text.x = element_text(size=18,angle=0,face="bold"),
-        axis.text.y = element_text(size=18,angle=0,vjust=0.5,face="bold"),
+  theme(text = element_text(size=24),
+        axis.text.x = element_text(size=24,angle=0,face="bold"),
+        axis.text.y = element_text(size=24,angle=0,vjust=0.5,face="bold"),
         axis.title.y = element_text(vjust=0.3),
         axis.ticks.x = element_line(size=1.6),
         axis.ticks.y = element_line(size=1.6),
@@ -449,7 +523,7 @@ ggplot(data=df_plot,mapping=aes(x=age,y=length_sd,color=set))+
         plot.background  = element_rect(fill = "white", colour = NA),
         panel.grid.major = element_line(color="grey70", linetype="dashed", linewidth=0.3),
         panel.grid.minor = element_line(color="grey85", linetype="dashed", linewidth=0.2),
-        legend.text = element_text(size=20), 
+        legend.text = element_text(size=22), 
         legend.title = element_text(size=22) ) +  
   scale_color_manual(
     values = c(
@@ -459,14 +533,13 @@ ggplot(data=df_plot,mapping=aes(x=age,y=length_sd,color=set))+
       "Readings" = "red"
     )
   )+
-  scale_x_continuous(breaks=c(c(0:10),c(12,14,16)),limits=c(0,16))+
+  scale_x_continuous(breaks=c(2*c(0:5),c(12,14,16)),limits=c(0,16))+
   scale_y_continuous(breaks=(4*c(0:5)),limits=c(0,22))
 
 ggsave(
-  paste0(plotpath,"LengthSDs_B1D4D5vsReadings_01.png"),
+  "LengthSDs_B1D4D5vsReadings_02.tif",
   width = 7.7,
   height = 6.0,
-  dpi = 1000
+  dpi = 300
 )    
-
 
