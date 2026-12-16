@@ -36,8 +36,8 @@ Code: agemodelstatistics_ghl.R
 Required data: Outputs from multimodal_results.R (df_mm_jan01.csv),
 			   transectspectrum_ghl_in\offshore.R (df_cwt_in.csv & df_cwt_off.csv) and
 			   age reading data (df_inshore_readings.csv & df_offshore_readings.csv)
-Description: 1) Read all data files (rows 1-111)
-			 2) Select one of the cases to scrutinize (rows 114-147)
+Description: 1) Read all data files (rows 1-113)
+			 2) Select one of the cases to scrutinize (rows 117-150)
 			 3) Scrutinization goes to row 250, including saving the statistics files.
 				These are manually imported into tables, which are presented in the article.
 			 4) Plotting procedures for comparing length-at-age values take up the 
