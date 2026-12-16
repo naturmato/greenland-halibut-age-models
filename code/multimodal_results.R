@@ -133,25 +133,25 @@ for(k in 1:length(arr_ngauss)){
   
   if(trig_plot == 1){
     
-    # # Plot model vs length-frequency data for all years
-    df_plot <- data.frame(x=c(1:length(y)),y=y,y_fit=y_fit)
-    ggplot(df_plot,aes(x=x,y=y))+
-      geom_line(size=1.5)+#for example
-      geom_line(data=df_plot,aes(x=x,y=y_fit),color="Red",size=1.5)+
-      labs(x="index (length)",y="norm count")+
-      ggtitle("")+
-      theme(text = element_text(size=20),
-            axis.text.x = element_text(size=18,angle=90,face="bold"),
-            axis.text.y = element_text(size=18,angle=90,vjust=0.5,face="bold"),
-            axis.title.y = element_text(vjust=0.3),
-            axis.ticks.x = element_line(size=1.6),
-            axis.ticks.y = element_line(size=1.6))
-    ggsave(
-      paste0(plotpath,"cohort_fit_",as.character(arr_ngauss[k]),"_peaks.png"),
-      width = 7.25,
-      height = 6.25,
-      dpi = 1000
-    )
+  # # # Plot model vs length-frequency data for all years
+    # df_plot <- data.frame(x=c(1:length(y)),y=y,y_fit=y_fit)
+    # ggplot(df_plot,aes(x=x,y=y))+
+    #   geom_line(size=1.5)+#for example
+    #   geom_line(data=df_plot,aes(x=x,y=y_fit),color="Red",size=1.5)+
+    #   labs(x="index (length)",y="norm count")+
+    #   ggtitle("")+
+    #   theme(text = element_text(size=20),
+    #         axis.text.x = element_text(size=22,angle=90,face="bold"),
+    #         axis.text.y = element_text(size=22,angle=90,vjust=0.5,face="bold"),
+    #         axis.title.y = element_text(vjust=0.3),
+    #         axis.ticks.x = element_line(size=1.6),
+    #         axis.ticks.y = element_line(size=1.6))
+    # ggsave(
+    #   paste0("cohort_fit_",as.character(arr_ngauss[k]),"_peaks.png"),
+    #   width = 7.25,
+    #   height = 6.25,
+    #   dpi = 1000
+    # )
 
 
     # Create facet plot for length-frequency data + model
@@ -163,15 +163,14 @@ for(k in 1:length(arr_ngauss)){
     df_plot <- rbind(df_data,df_fit)
     colnames(df_plot)[3] <- "count"
   
-    ggplot(df_plot, aes(x = length, y = count,color=group,group=group)) +
+    p1 = ggplot(df_plot, aes(x = length, y = count,color=group,group=group)) +
       geom_point(size=1.5) +
       geom_line() +
       facet_grid(year ~ ., switch = "y", scales = "free_y") +
       labs(x = "Length (cm)", y = "", color = "Set") +
-      ggtitle("Length Frequency")+
+      #ggtitle("Length Frequency")+
       theme(text = element_text(size=18),
-            plot.title = element_text(hjust = 0.5),
-            axis.text.x = element_text(size=14,angle=0,face="bold"),
+            axis.text.x = element_text(size=16,angle=0,face="bold"),
             axis.text.y = element_blank(),
             axis.ticks.x = element_line(size=1.6),
             axis.ticks.y = element_blank(),
@@ -181,14 +180,15 @@ for(k in 1:length(arr_ngauss)){
             plot.background  = element_rect(fill = "white", colour = NA),
             strip.background = element_blank(),
             strip.placement = "outside",
-            strip.text.y.left = element_text(size = 16, angle=45, face = "bold"),
+            strip.text.y.left = element_text(size = 18, angle=30, face = "bold"),
             panel.grid.major = element_line(
               colour = "grey85",
               linetype = "dashed",
               linewidth = 0.2
             ),
-            legend.text = element_text(size=18),  # Adjust size as needed
-            legend.title = element_text(size=18)  # Adjust size as needed
+            legend.text = element_text(size=18),  
+            legend.title = element_text(size=18),
+            plot.title = element_text(hjust = 1,size=28,face="bold")
       )+
       scale_color_manual(
         values = c(
@@ -196,14 +196,15 @@ for(k in 1:length(arr_ngauss)){
           "Model" = "red"
         )
       )+
-      scale_x_continuous(limits = c(10,70),breaks=10*c(1:7))
+      scale_x_continuous(limits = c(10,70),breaks=10*c(1:7))+
+      ggtitle("A")
       #scale_y_continuous(limits = c(0,1),breaks=c(0,1))
   
     ggsave(
-      paste0(plotpath,"cohort_fit_facet_",as.character(arr_ngauss[k]),"_peaks.png"),
+      paste0("cohort_fit_facet_",as.character(arr_ngauss[k]),"_peaks.tif"),
       width = 6.7,
       height = 6,
-      dpi = 1000
+      dpi = 300
   
     )
   
@@ -215,63 +216,39 @@ for(k in 1:length(arr_ngauss)){
       age  = arr_age,
       year = arr_year
     )
-    df_mu$mu <- as.vector(mu_sorted)
-  
-    ggplot(data = df_mu, aes(x = age, y = year, fill = mu)) +
-      geom_raster() +
-      labs(x = "Age", y = "Year", fill = expression(mu)) +
-      theme_minimal(base_size = 14) +
-      theme(
-        text        = element_text(size = 18),
-        plot.title  = element_text(hjust = 0.5),
-        axis.text.x = element_text(size=18, angle=0, face="bold"),
-        axis.text.y = element_text(size=18, angle=0, face="bold"),
-        axis.ticks.x = element_line(size=1.8),
-        axis.ticks.y = element_line(size=1.8),
-        panel.background = element_rect(fill = "white", colour = NA),
-        plot.background  = element_rect(fill = "white", colour = NA),
-        panel.grid.major = element_line(color="grey70", linetype="dashed", linewidth=0.3),
-        panel.grid.minor = element_line(color="white", linetype="dashed", linewidth=0.2),
-        legend.text = element_text(size=18),  # Adjust size as needed
-        legend.title = element_text(size=26)  # Adjust size as needed
-      ) +
-      scale_fill_gradient(
-        low  = "black",
-        high = "yellow"
-      )+
-      scale_y_reverse() +
-      scale_y_continuous(breaks = 2016+c(1:9),trans="reverse") +
-      scale_x_continuous(breaks = c(1:arr_ngauss[k]))
-    ggsave(
-      paste0(plotpath,"mu-",as.character(arr_ngauss[k]),".png"),
-      width = 6.7,
-      height = 6.0,
-      dpi = 1000
-    )
-  
-    df_mu <- expand.grid(
-      age  = arr_age,
-      year = arr_year
-    )
     df_mu$amp <- as.vector(amp_sorted)
-  
-    ggplot(data = df_mu, aes(x = age, y = year, fill = amp)) +
+    
+    p_amp <- ggplot(data = df_mu, aes(x = age, y = year, fill = amp)) +
       geom_raster() +
       labs(x = "Age", y = "Year", fill = "A") +
       theme_minimal(base_size = 14) +
       theme(
-        text        = element_text(size = 18),
+        text        = element_text(size = 24),
         plot.title  = element_text(hjust = 0.5),
-        axis.text.x = element_text(size=18, angle=0, face="bold"),
-        axis.text.y = element_text(size=18, angle=0, face="bold"),
+        axis.text.x = element_text(size=24, angle=0, face="bold"),
+        axis.text.y = element_text(size=24, angle=0, face="bold"),
         axis.ticks.x = element_line(size=1.8),
         axis.ticks.y = element_line(size=1.8),
         panel.background = element_rect(fill = "white", colour = NA),
         plot.background  = element_rect(fill = "white", colour = NA),
         panel.grid.major = element_line(color="grey70", linetype="dashed", linewidth=0.3),
         panel.grid.minor = element_line(color="white", linetype="dashed", linewidth=0.2),
-        legend.text = element_text(size=18),  # Adjust size as needed
-        legend.title = element_text(size=26)  # Adjust size as needed
+        legend.position = "top",
+        legend.direction = "horizontal",
+        legend.text = element_text(size = 22),
+        legend.title = element_text(size = 22),
+        legend.margin = margin(0,0,0,0),
+        legend.box.margin = margin(0,0,0,0)
+      ) +
+      labs(fill=NULL)+
+      ggtitle(expression(A))+
+      guides(
+        fill = guide_colourbar(
+          direction = "horizontal",
+          title.position = "top",
+          barwidth = unit(6, "cm"),
+          barheight = unit(0.4, "cm")
+        )
       ) +
       scale_fill_gradient(
         low  = "black",
@@ -279,60 +256,143 @@ for(k in 1:length(arr_ngauss)){
       )+
       scale_y_continuous(breaks = 2016+c(1:9),trans="reverse") +
       scale_x_continuous(breaks = c(1:7))
-    ggsave(
-      paste0(plotpath,"amp-",as.character(arr_ngauss[k]),".png"),
-      width = 6.7,
-      height = 6.0,
-      dpi = 1000
+    ggsave(paste0("amp-",as.character(arr_ngauss[k]),".tif"),width=4.5,height=6,dpi=300)
+    
+    
+    
+    df_mu <- expand.grid(
+      age  = arr_age,
+      year = arr_year
     )
+    df_mu$mu <- as.vector(mu_sorted)
+    
+    p_mu <- ggplot(data = df_mu, aes(x = age, y = year, fill = mu)) +
+      geom_raster() +
+      labs(
+        x = "Age",
+        y = NULL,           # removes y-axis label
+        fill = expression(sigma)
+      ) +
+      theme_minimal(base_size = 14) +
+      theme(
+        text = element_text(size = 24),
+        plot.title = element_text(hjust = 0.5),
+        axis.text.x = element_text(size = 24, angle = 0, face = "bold"),
+        axis.text.y  = element_blank(),
+        axis.ticks.x = element_line(linewidth = 1.8),
+        axis.ticks.y = element_blank(),
+        panel.background = element_rect(fill = "white", colour = NA),
+        plot.background = element_rect(fill = "white", colour = NA),
+        panel.grid.major = element_line(
+          color = "grey70",
+          linetype = "dashed",
+          linewidth = 0.3
+        ),
+        panel.grid.minor = element_line(
+          color = "white",
+          linetype = "dashed",
+          linewidth = 0.2
+        ),
+        legend.position = "top",
+        legend.direction = "horizontal",
+        legend.text = element_text(size = 22),
+        legend.title = element_text(size = 22),
+        legend.margin = margin(0,0,0,0),
+        legend.box.margin = margin(0,0,0,0)
+      ) +
+      labs(fill=NULL)+
+      ggtitle(expression(mu))+
+      guides(
+        fill = guide_colourbar(
+          direction = "horizontal",
+          title.position = "top",
+          barwidth = unit(6, "cm"),
+          barheight = unit(0.4, "cm")
+        )
+      ) +
+      scale_fill_gradient(
+        low = "black",
+        high = "yellow"
+      ) +
+      scale_y_continuous(
+        breaks = 2016 + (1:9),
+        trans = "reverse"
+      ) +
+      scale_x_continuous(breaks = 1:7)
+    ggsave(paste0("mu-",as.character(arr_ngauss[k]),".tif"),width=3.6,height=6,dpi=300)
+  
+
   
     df_sigma <- expand.grid(
       age  = arr_age,
       year = arr_year
     )
-    df_mu$sigma <- as.vector(sigma_sorted)
-  
-    ggplot(data = df_mu, aes(x = age, y = year, fill = sigma)) +
+    df_sigma$sigma <- as.vector(sigma_sorted)
+    
+    p_sigma <- ggplot(data = df_sigma, aes(x = age, y = year, fill = sigma)) +
       geom_raster() +
-      labs(x = "Age", y = "Year", fill = expression(sigma)) +
+      labs(
+        x = "Age",
+        y = NULL,           # removes y-axis label
+        fill = expression(sigma)
+      ) +
       theme_minimal(base_size = 14) +
       theme(
-        text        = element_text(size = 18),
-        plot.title  = element_text(hjust = 0.5),
-        axis.text.x = element_text(size=18, angle=0, face="bold"),
-        axis.text.y = element_text(size=18, angle=0, face="bold"),
-        axis.ticks.x = element_line(size=1.8),
-        axis.ticks.y = element_line(size=1.8),
+        text = element_text(size = 24),
+        plot.title = element_text(hjust = 0.5),
+        axis.text.x = element_text(size = 24, angle = 0, face = "bold"),
+        axis.text.y  = element_blank(),
+        axis.ticks.x = element_line(linewidth = 1.8),
+        axis.ticks.y = element_blank(),
         panel.background = element_rect(fill = "white", colour = NA),
-        plot.background  = element_rect(fill = "white", colour = NA),
-        panel.grid.major = element_line(color="grey70", linetype="dashed", linewidth=0.3),
-        panel.grid.minor = element_line(color="white", linetype="dashed", linewidth=0.2),
-        legend.text = element_text(size=18),  # Adjust size as needed
-        legend.title = element_text(size=26)  # Adjust size as needed
+        plot.background = element_rect(fill = "white", colour = NA),
+        panel.grid.major = element_line(
+          color = "grey70",
+          linetype = "dashed",
+          linewidth = 0.3
+        ),
+        panel.grid.minor = element_line(
+          color = "white",
+          linetype = "dashed",
+          linewidth = 0.2
+        ),
+        legend.position = "top",
+        legend.direction = "horizontal",
+        legend.text = element_text(size = 22),
+        legend.title = element_text(size = 22),
+        legend.margin = margin(0,0,0,0),
+        legend.box.margin = margin(0,0,0,0)
+      ) +
+      labs(fill=NULL)+
+      ggtitle(expression(sigma))+
+      guides(
+        fill = guide_colourbar(
+          direction = "horizontal",
+          title.position = "top",
+          barwidth = unit(6, "cm"),
+          barheight = unit(0.4, "cm")
+        )
       ) +
       scale_fill_gradient(
-        low  = "black",
+        low = "black",
         high = "yellow"
-      )+
-      scale_y_reverse() +
-      scale_y_continuous(breaks = 2016+c(1:9),trans="reverse") +
-      scale_x_continuous(breaks = c(1:7))
-    ggsave(
-      paste0(plotpath,"sigma-",as.character(arr_ngauss[k]),".png"),
-      width = 6.7,
-      height = 6.0,
-      dpi = 1000
-    )
-  
+      ) +
+      scale_y_continuous(
+        breaks = 2016 + (1:9),
+        trans = "reverse"
+      ) +
+      scale_x_continuous(breaks = 1:7)
+    ggsave(paste0("sigma-",as.character(arr_ngauss[k]),".tif"),width=3.6,height=6,dpi=300)
 
-    # # Plot averaged Gaussians
-    # #########################
-  
+
+    # # # Plot averaged Gaussians (skip)
+    # # #########################
+
     # Average all mu, sigma, A
     mu_av <- unlist(lapply(1:dim(mu_sorted)[1],function(x) mean(mu_sorted[x,])))
     sigma_av <- unlist(lapply(1:dim(sigma_sorted)[1],function(x) mean(sigma_sorted[x,])))
     amp_av <- unlist(lapply(1:dim(amp_sorted)[1],function(x) mean(amp_sorted[x,],na.rm=T)))
-  
+
     x0 <- 0.1*c(1:650)
     df_agegaussav <- data.frame()
     for(kk in 1:(dim(mu_sorted)[1])){
@@ -340,15 +400,15 @@ for(k in 1:length(arr_ngauss)){
       df_agegaussav <- rbind(df_agegaussav,data.frame(age=kk,length=x0,yfit=yfit))
     }
     df_agegaussav$age <- as.factor(df_agegaussav$age)
-  
-    p = ggplot(data=df_agegaussav,mapping=aes(x=length,y=yfit,color=age))+
+
+    p2 = ggplot(data=df_agegaussav,mapping=aes(x=length,y=yfit,color=age))+
       geom_line(linewidth = 1.4, size=1.5)+
       xlab("Length (cm)")+
       ylab("Density")+
       ggtitle("Average Age Distribution")+
-      theme(text = element_text(size=18),
-            axis.text.x = element_text(size=18,angle=0,face="bold"),
-            axis.text.y = element_text(size=14,angle=90,vjust=0.5,face="bold"),
+      theme(text = element_text(size=20),
+            axis.text.x = element_text(size=20,angle=0,face="bold"),
+            axis.text.y = element_text(size=20,angle=90,vjust=0.5,face="bold"),
             axis.title.y = element_text(vjust=0.3),
             axis.ticks.x = element_line(size=1.6),
             axis.ticks.y = element_line(size=1.6),
@@ -366,22 +426,23 @@ for(k in 1:length(arr_ngauss)){
               linetype = "dashed",
               linewidth = 0.2
             ),
-            legend.text = element_text(size=16),  # Adjust size as needed
-            legend.title = element_text(size=18)  # Adjust size as needed
+            legend.text = element_text(size=20),  # Adjust size as needed
+            legend.title = element_text(size=20)  # Adjust size as needed
       )+
       scale_x_continuous(breaks=10*c(0:6),limits=c(0,65))#+
     #scale_y_continuous(breaks=0.2*c(0:5),limits=c(0,0.1))
-  
+
     ggsave(
-      paste0(plotpath,"GaussiansAverage_",as.character(arr_ngauss[k]),"_gaussians.png"),
-      plot=p,
+      paste0("GaussiansAverage_",as.character(arr_ngauss[k]),"_gaussians.tif"),
+      plot=p2,
       width = 6.7,
       height = 6.0,
       dpi = 1000
     )
-  
+    
 
-    # # Calculate total count for each age group
+    
+    # # Calculate total count for each age group (skipped)
     # ##########################################
   
     df_fitd <- data.frame()
@@ -394,9 +455,10 @@ for(k in 1:length(arr_ngauss)){
     }
     agg <- aggregate(df_fitd$yfit,by=list(df_fitd$j,df_fitd$length),mean)
     colnames(agg) <- c("mode","length","count")
+    agg$mode <- as.character(agg$mode)
     #ggplot(data=agg,aes(x=length,y=count,color=mode))+geom_line()
-  
-    p = ggplot(data=agg,mapping=aes(x=length,y=count,color=mode))+
+
+    p2 = ggplot(data=agg,mapping=aes(x=length,y=count,color=mode))+
       geom_line(linewidth = 1.4, size=1.5)+
       geom_point(size=2)+
       xlab("Length (cm)")+
@@ -404,7 +466,7 @@ for(k in 1:length(arr_ngauss)){
       #ggtitle("Average Age Distribution")+
       theme(text = element_text(size=18),
             axis.text.x = element_text(size=18,angle=0,face="bold"),
-            axis.text.y = element_text(size=14,angle=90,vjust=0.5,face="bold"),
+            axis.text.y = element_text(size=18,angle=90,vjust=0.5,face="bold"),
             axis.title.y = element_text(vjust=0.3),
             axis.ticks.x = element_line(size=1.6),
             axis.ticks.y = element_line(size=1.6),
@@ -422,24 +484,38 @@ for(k in 1:length(arr_ngauss)){
               linetype = "dashed",
               linewidth = 0.2
             ),
-            legend.text = element_text(size=16),  # Adjust size as needed
-            legend.title = element_text(size=18)  # Adjust size as needed
+            legend.text = element_text(size=18),  
+            legend.title = element_text(size=18),
+            plot.title = element_text(hjust = 1,size=28,face="bold")
       )+
-      scale_x_continuous(breaks=10*c(0:6),limits=c(0,65))#+
+      scale_x_continuous(breaks=10*c(0:6),limits=c(0,65))+
+    ggtitle("B") 
     #scale_y_continuous(breaks=0.2*c(0:5),limits=c(0,0.1))
-  
+
     ggsave(
-      paste0(plotpath,"AverageCountPerAgePerYear_",as.character(arr_ngauss[k]),"_gaussians.png"),
-      plot=p,
+      paste0("AverageCountPerAgePerYear_",as.character(arr_ngauss[k]),"_gaussians.png"),
+      plot=p2,
       width = 6.7,
       height = 6.0,
       dpi = 1000
     )
 
+
     
-  #agg <- aggregate(df_fitd$yfit,by=list(df_fitd$j),sum)
-  #colnames(agg) <- c("mode","count")
-  #agg$length_av <- mu_av
+    
+    # Combined plots for manuscript figures
+    if(k==4){
+      
+      library(patchwork)
+      (p_amp | p_mu | p_sigma) +
+        plot_layout(widths = c(1.07,1,1))
+      ggsave(paste0("pdf-",as.character(arr_ngauss[k]),".tif"),width=10.8,height=6,dpi=300)
+      
+      (p1 | p2 ) +
+        plot_layout(widths = c(1.15,1))
+      ggsave(paste0("Figure_3.tif"),width=10.8,height=6,dpi=300)
+      
+    }
   
   }  # trig_plot
   
@@ -462,12 +538,12 @@ df_penalty <- data.frame(ngauss=arr_ngauss,penalty=penalty)
 p = ggplot(data=df_penalty,mapping=aes(x=ngauss,y=penalty))+
   geom_point(size=7)+
   geom_line(size=1)+
-  xlab("Number of Gaussian pdf:s in The Model")+
+  xlab("N")+
   ylab("Penalty")+
-  theme(text = element_text(size=20),
+  theme(text = element_text(size=24),
         plot.title = element_text(hjust = 0.5),
-        axis.text.x = element_text(size=20,angle=0,face="bold"),
-        axis.text.y = element_text(size=20,angle=0,vjust=0.5,face="bold"),
+        axis.text.x = element_text(size=24,angle=0,face="bold"),
+        axis.text.y = element_text(size=24,angle=0,vjust=0.5,face="bold"),
         axis.title.y = element_text(vjust=0.3),
         axis.ticks.x = element_line(size=1.8),
         axis.ticks.y = element_line(size=1.8),
@@ -491,13 +567,12 @@ p = ggplot(data=df_penalty,mapping=aes(x=ngauss,y=penalty))+
 #scale_y_continuous(breaks=0.05*c(0:7),limits=c(0,0.3)) 
 
 ggsave(
-  paste0(plotpath,"penalty.png"),
+  "penalty.tif",
   plot=p,
   width = 6.7,
   height = 6.0,
-  dpi = 1000
+  dpi = 300
 )   
-
 
 
 
